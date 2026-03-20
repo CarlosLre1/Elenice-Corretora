@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imóvel | Elenice Imóveis</title>
+<link rel="stylesheet" href="global.css">
+<style>
+/* GALERIA */
+.galeria-hero { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:380px 200px;gap:3px;background:var(--dark3);margin-top:72px; }
+.g-main { grid-row:1/3;position:relative;overflow:hidden;cursor:pointer; }
+.g-sec  { position:relative;overflow:hidden;cursor:pointer; }
+.galeria-hero img { width:100%;height:100%;object-fit:cover;transition:transform .5s,filter .3s;filter:brightness(.85); }
+.galeria-hero .g-main:hover img,.galeria-hero .g-sec:hover img { transform:scale(1.04);filter:brightness(.98); }
+.g-badge-count {
+  position:absolute;bottom:1rem;right:1rem;
+  background:rgba(14,14,14,.85);color:var(--off-white);
+  border:1px solid rgba(255,255,255,.15);
+  padding:.4rem .9rem;font-size:.72rem;letter-spacing:.1em;
+  text-transform:uppercase;backdrop-filter:blur(4px);cursor:pointer;
+  transition:border-color .2s;
+}
+.g-badge-count:hover { border-color:var(--gold);color:var(--gold); }
+.g-more-overlay {
+  position:absolute;inset:0;background:rgba(14,14,14,.6);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:.4rem;font-size:.85rem;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.g-more-overlay .num { font-family:var(--serif);font-size:2.2rem;font-weight:300;color:var(--gold);line-height:1; }
+.g-sem-foto { background:var(--dark2);grid-row:1/3;display:flex;align-items:center;justify-content:center;font-size:4rem;color:var(--muted); }
+
+/* LIGHTBOX */
+#lightbox { position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.97);display:none;align-items:center;justify-content:center; }
+#lightbox.open { display:flex; }
+.lb-inner { display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:95vw; }
+.lb-img-wrap { position:relative; }
+.lb-img-wrap img { max-width:88vw;max-height:75vh;object-fit:contain;display:block; }
+.lb-nav { position:absolute;top:50%;transform:translateY(-50%);background:rgba(14,14,14,.8);border:1px solid rgba(255,255,255,.15);color:var(--off-white);width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;transition:border-color .2s; }
+.lb-nav:hover { border-color:var(--gold);color:var(--gold); }
+.lb-prev { right:calc(100% + .7rem); }
+.lb-next { left:calc(100% + .7rem); }
+.lb-close { position:fixed;top:1.5rem;right:1.5rem;background:none;border:none;color:var(--muted);font-size:1.8rem;cursor:pointer; }
+.lb-close:hover { color:var(--off-white); }
+.lb-thumbs { display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;max-width:88vw; }
+.lb-thumb { width:52px;height:38px;object-fit:cover;cursor:pointer;opacity:.5;border:1px solid transparent;transition:all .2s; }
+.lb-thumb.ativa { opacity:1;border-color:var(--gold); }
+.lb-info { font-size:.75rem;color:var(--muted);letter-spacing:.08em; }
+
+/* CONTEÚDO */
+.imovel-page { max-width:1200px;margin:0 auto;padding:3.5rem 4rem; }
+.imovel-layout { display:grid;grid-template-columns:1fr 360px;gap:4rem;align-items:start; }
+
+/* ESQUERDA */
+.breadcrumb { font-size:.72rem;color:var(--muted);letter-spacing:.06em;margin-bottom:1.5rem; }
+.breadcrumb a { color:var(--muted);transition:color .2s; }
+.breadcrumb a:hover { color:var(--gold); }
+.breadcrumb span { margin:0 .4rem;opacity:.5; }
+.im-tag { display:inline-block;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dark);background:var(--gold);padding:.25rem .7rem;margin-bottom:.8rem; }
+.im-titulo { font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,3rem);font-weight:300;line-height:1.15;margin-bottom:.7rem; }
+.im-local { font-size:.9rem;color:var(--muted);margin-bottom:.5rem; }
+.im-cod { font-size:.7rem;color:var(--muted);letter-spacing:.1em;margin-bottom:2rem; }
+
+.specs-row {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:1px;background:rgba(255,255,255,.05);margin-bottom:2.5rem;
+}
+.spec-box { background:var(--dark2);padding:1.2rem 1rem;text-align:center; }
+.spec-icon { font-size:1.2rem;display:block;margin-bottom:.35rem; }
+.spec-val { font-family:var(--serif);font-size:1.25rem;font-weight:400;display:block; }
+.spec-lbl { font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.15rem;display:block; }
+
+.im-section { margin-bottom:2.5rem; }
+.im-section-title { font-family:var(--serif);font-size:1.3rem;font-weight:300;padding-bottom:.7rem;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:1.2rem; }
+.im-section-title em { color:var(--gold);font-style:italic; }
+.im-desc { font-size:.93rem;color:var(--muted);line-height:1.9;white-space:pre-line; }
+.difs-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem; }
+.dif-item { display:flex;align-items:center;gap:.6rem;background:var(--dark2);padding:.7rem .9rem;border:1px solid rgba(255,255,255,.06);font-size:.82rem; }
+.dif-item::before { content:'✓';color:var(--gold);font-weight:600;flex-shrink:0; }
+
+/* MAPA */
+.mapa-wrap { height:280px;background:var(--dark3);border:1px solid rgba(255,255,255,.08);overflow:hidden;position:relative; }
+.mapa-wrap iframe { width:100%;height:100%;border:none;filter:grayscale(40%) brightness(.8); }
+.mapa-placeholder { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;color:var(--muted);font-size:.85rem; }
+.mapa-placeholder span { font-size:2rem; }
+
+/* COMPARTILHAR */
+.share-row { display:flex;align-items:center;gap:.7rem;flex-wrap:wrap; }
+.share-label { font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+.share-btn {
+  padding:.4rem .9rem;font-family:var(--sans);font-size:.72rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid rgba(255,255,255,.12);color:var(--muted);
+  background:none;cursor:pointer;transition:all .2s;
+}
+.share-btn:hover { border-color:var(--gold);color:var(--gold); }
+
+/* STICKY CARD */
+.sticky-card { position:sticky;top:88px;background:var(--dark2);border:1px solid rgba(201,168,76,.2);padding:2rem; }
+.s-preco { font-family:var(--serif);font-size:2rem;font-weight:300;color:var(--gold);line-height:1;margin-bottom:.3rem; }
+.s-fin { font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem; }
+.s-sep { height:1px;background:rgba(255,255,255,.07);margin:1.2rem 0; }
+.s-row { display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:.6rem; }
+.s-row .l { color:var(--muted); }
+.s-row .v { color:var(--off-white);font-weight:400; }
+.btn-interesse {
+  width:100%;background:var(--gold);color:var(--dark);border:none;cursor:pointer;
+  padding:1rem;font-family:var(--sans);font-size:.8rem;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:500;margin-bottom:.7rem;transition:background .2s;
+}
+.btn-interesse:hover { background:var(--gold-lt); }
+.fav-toggle-btn {
+  width:100%;background:transparent;color:var(--muted);
+  border:1px solid rgba(255,255,255,.12);cursor:pointer;
+  padding:.8rem;font-family:var(--sans);font-size:.75rem;letter-spacing:.1em;
+  text-transform:uppercase;transition:all .2s;margin-bottom:.7rem;
+}
+.fav-toggle-btn:hover,.fav-toggle-btn.ativo { border-color:#e74c3c;color:#e74c3c; }
+.corretor-mini { display:flex;align-items:center;gap:.8rem;margin-top:1.5rem; }
+.corretor-av { width:44px;height:44px;border-radius:50%;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.2rem;color:var(--gold);flex-shrink:0; }
+.corretor-nome { font-size:.9rem;font-weight:400; }
+.corretor-creci { font-size:.7rem;color:var(--muted); }
+
+/* INTERESSE MODAL */
+.modal-overlay { position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:1.5rem; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--dark2);border:1px solid rgba(201,168,76,.2);padding:2.5rem;width:100%;max-width:520px;position:relative; }
+.modal-close { position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer; }
+.modal-title { font-family:var(--serif);font-size:1.5rem;font-weight:300;margin-bottom:.5rem; }
+.modal-title em { color:var(--gold);font-style:italic; }
+.modal-sub { font-size:.82rem;color:var(--muted);margin-bottom:1.8rem; }
+
+/* MAIS IMÓVEIS */
+.mais-section { padding:4rem;border-top:1px solid rgba(255,255,255,.06);background:var(--dark2); }
+
+@media (max-width:1024px) {
+  .imovel-page { padding:2.5rem 2rem; }
+  .imovel-layout { grid-template-columns:1fr;gap:2.5rem; }
+  .sticky-card { position:static; }
+  .galeria-hero { grid-template-rows:280px 140px; }
+  .mais-section { padding:3rem 2rem; }
+}
+@media (max-width:600px) {
+  .galeria-hero { grid-template-columns:1fr;grid-template-rows:260px; }
+  .g-main { grid-row:auto; }
+  .g-sec:not(:first-of-type) { display:none; }
+  .difs-grid { grid-template-columns:1fr 1fr; }
+  .imovel-page { padding:1.5rem; }
+  .mais-section { padding:2rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+<nav id="nav-global"></nav>
+<a id="wpp-global" class="wpp-float" href="#" target="_blank">💬</a>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <div class="lb-inner">
+    <div class="lb-img-wrap">
+      <img id="lb-img" src="" alt="">
+      <button class="lb-nav lb-prev" onclick="navLb(-1)">‹</button>
+      <button class="lb-nav lb-next" onclick="navLb(1)">›</button>
+    </div>
+    <div class="lb-thumbs" id="lb-thumbs"></div>
+    <div class="lb-info" id="lb-info"></div>
+  </div>
+</div>
+
+<!-- MODAL INTERESSE -->
+<div class="modal-overlay" id="modal-interesse">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Tenho <em>interesse</em></div>
+    <div class="modal-sub" id="modal-sub">Preencha seus dados e entrarei em contato em breve.</div>
+    <div class="form-group"><label>Seu nome *</label><input type="text" id="m-nome" class="form-ctrl" placeholder="Maria Silva"></div>
+    <div class="form-row">
+      <div class="form-group"><label>WhatsApp *</label><input type="tel" id="m-tel" class="form-ctrl" placeholder="(47) 9 0000-0000"></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="m-email" class="form-ctrl" placeholder="seu@email.com"></div>
+    </div>
+    <div class="form-group"><label>Mensagem</label><textarea id="m-msg" class="form-ctrl" style="height:90px" placeholder="Gostaria de agendar uma visita..."></textarea></div>
+    <button class="btn-interesse" onclick="enviarInteresse()">Enviar solicitação →</button>
+    <a id="btn-modal-wpp" href="#" target="_blank" class="btn-wpp-lg" style="display:flex">💬 Falar direto no WhatsApp</a>
+  </div>
+</div>
+
+<!-- GALERIA -->
+<div class="galeria-hero" id="galeria"></div>
+
+<main>
+  <div class="imovel-page">
+    <div class="imovel-layout">
+      <!-- ESQUERDA -->
+      <div id="col-esq">
+        <div class="breadcrumb">
+          <a href="index.html">Início</a><span>›</span>
+          <a href="imoveis.html">Imóveis</a><span>›</span>
+          <span id="bc-titulo"></span>
+        </div>
+        <div class="im-tag" id="p-tag"></div>
+        <h1 class="im-titulo" id="p-titulo"></h1>
+        <div class="im-local" id="p-local">📍 <span></span></div>
+        <div class="im-cod" id="p-cod"></div>
+        <div class="specs-row" id="specs-row"></div>
+        <div class="im-section" id="sec-desc" style="display:none">
+          <div class="im-section-title">Sobre este <em>imóvel</em></div>
+          <div class="im-desc" id="p-desc"></div>
+        </div>
+        <div class="im-section" id="sec-dif" style="display:none">
+          <div class="im-section-title">Diferenciais e <em>Comodidades</em></div>
+          <div class="difs-grid" id="p-dif"></div>
+        </div>
+        <div class="im-section">
+          <div class="im-section-title"><em>Localização</em></div>
+          <div class="mapa-wrap" id="mapa-wrap"></div>
+        </div>
+        <div class="im-section">
+          <div class="im-section-title">Compartilhar</div>
+          <div class="share-row">
+            <span class="share-label">Compartilhe:</span>
+            <button class="share-btn" onclick="shareWpp()">WhatsApp</button>
+            <button class="share-btn" onclick="shareFb()">Facebook</button>
+            <button class="share-btn" onclick="copiarLink()">Copiar link</button>
+          </div>
+        </div>
+      </div>
+      <!-- DIREITA -->
+      <div>
+        <div class="sticky-card">
+          <div class="s-preco" id="s-preco"></div>
+          <div class="s-fin" id="s-fin"></div>
+          <div id="s-rows"></div>
+          <div class="s-sep"></div>
+          <button class="btn-interesse" onclick="openModal()">⭐ Tenho interesse neste imóvel</button>
+          <a id="btn-wpp-card" href="#" target="_blank" class="btn-wpp-lg" style="text-decoration:none;margin-bottom:.7rem">💬 Falar no WhatsApp</a>
+          <button class="fav-toggle-btn" id="fav-btn" onclick="toggleFav()">♡ Adicionar aos favoritos</button>
+          <div class="corretor-mini">
+            <div class="corretor-av" id="cor-av">E</div>
+            <div>
+              <div class="corretor-nome" id="cor-nome"></div>
+              <div class="corretor-creci" id="cor-creci"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIS IMÓVEIS -->
+  <div class="mais-section" id="mais-section" style="display:none">
+    <div style="max-width:1200px;margin:0 auto">
+      <div class="section-eyebrow">Sugestões</div>
+      <h2 class="section-h2">Imóveis <em>relacionados</em></h2>
+      <div class="cards-grid" id="mais-grid" style="margin-top:2rem"></div>
+    </div>
+  </div>
+</main>
+
+<footer id="footer-global"></footer>
+<script src="core.js"></script>
+<script>
+  const cfg = DB.config;
+  let im = null;
+  let fotos = [];
+  let lbIdx = 0;
+
+  injetarNav('imoveis');
+  injetarFooter();
+  document.getElementById('wpp-global').href = wppLink(cfg, `Olá ${cfg.nomeCorretor}! Vim pelo site.`);
+
+  function getIdURL() { return new URLSearchParams(window.location.search).get('id'); }
+
+  function init() {
+    const id = getIdURL();
+    im = DB.getImovel(id);
+    if (!im) { document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;text-align:center;padding:2rem;font-family:var(--sans)"><h1 style="font-family:var(--serif);font-size:2.5rem;font-weight:300;color:#F5F0E8">Imóvel não encontrado</h1><a href="imoveis.html" style="color:#C9A84C;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase">← Ver todos os imóveis</a></div>`; return; }
+
+    document.title = `${im.titulo} | Elenice Imóveis`;
+    fotos = im.fotos || [];
+
+    renderGaleria();
+    renderDetalhes();
+    renderStickyCard();
+    renderMais();
+  }
+
+  function renderGaleria() {
+    const g = document.getElementById('galeria');
+    if (!fotos.length) {
+      g.innerHTML = `<div class="g-sem-foto">🏠</div>`;
+      return;
+    }
+    let html = `<div class="g-main" onclick="openLb(0)"><img src="${fotos[0]}" alt="${im.titulo}" loading="eager">`;
+    if (fotos.length > 1) html += `<button class="g-badge-count" onclick="event.stopPropagation();openLb(0)">📷 Ver ${fotos.length} fotos</button>`;
+    html += `</div>`;
+    if (fotos[1]) html += `<div class="g-sec" onclick="openLb(1)"><img src="${fotos[1]}" alt="" loading="lazy"></div>`;
+    if (fotos[2]) {
+      const extra = fotos.length - 3;
+      html += `<div class="g-sec" onclick="openLb(2)"><img src="${fotos[2]}" alt="" loading="lazy">${extra > 0 ? `<div class="g-more-overlay"><div class="num">+${extra}</div>mais fotos</div>` : ''}</div>`;
+    }
+    g.innerHTML = html;
+  }
+
+  function renderDetalhes() {
+    document.getElementById('bc-titulo').textContent = im.titulo;
+    document.getElementById('p-tag').textContent = `${im.tipo||''} · ${im.finalidade||''}`;
+    document.getElementById('p-titulo').textContent = im.titulo;
+    document.getElementById('p-cod').textContent = `Código: #${im.id}`;
+    const localEl = document.getElementById('p-local');
+    if (im.local || im.cidade) { localEl.querySelector('span').textContent = [im.bairro, im.cidade||im.local].filter(Boolean).join(' · '); }
+    else localEl.style.display = 'none';
+
+    const specs = [];
+    if (im.area)         specs.push({icon:'📐',val:im.area,lbl:'Área Total'});
+    if (im.areaConst)    specs.push({icon:'🏗',val:im.areaConst,lbl:'Área Construída'});
+    if (im.qtdQuartos)   specs.push({icon:'🛏',val:im.qtdQuartos,lbl:'Quartos'});
+    if (im.banheiros)    specs.push({icon:'🚿',val:im.banheiros,lbl:'Banheiros'});
+    if (im.qtdVagas)     specs.push({icon:'🚗',val:im.qtdVagas,lbl:'Vagas'});
+    if (im.andar)        specs.push({icon:'🏢',val:im.andar,lbl:'Andar'});
+    document.getElementById('specs-row').innerHTML = specs.length
+      ? specs.map(s=>`<div class="spec-box"><span class="spec-icon">${s.icon}</span><span class="spec-val">${s.val}</span><span class="spec-lbl">${s.lbl}</span></div>`).join('')
+      : '';
+    if (!specs.length) document.getElementById('specs-row').style.display='none';
+
+    if (im.desc) {
+      document.getElementById('sec-desc').style.display='block';
+      document.getElementById('p-desc').textContent = im.desc;
+    }
+    if (im.diferenciais && im.diferenciais.length) {
+      document.getElementById('sec-dif').style.display='block';
+      document.getElementById('p-dif').innerHTML = im.diferenciais.map(d=>`<div class="dif-item">${d}</div>`).join('');
+    }
+
+    // Mapa
+    const mapa = document.getElementById('mapa-wrap');
+    const endereco = encodeURIComponent([im.bairro, im.cidade||im.local, 'SC Brasil'].filter(Boolean).join(', '));
+    if (endereco) {
+      mapa.innerHTML = `<iframe src="https://maps.google.com/maps?q=${endereco}&z=14&output=embed&hl=pt-BR" allowfullscreen loading="lazy"></iframe>`;
+    } else {
+      mapa.innerHTML = `<div class="mapa-placeholder"><span>📍</span>Localização não informada</div>`;
+    }
+  }
+
+  function renderStickyCard() {
+    document.getElementById('s-preco').textContent = im.preco || 'Consulte';
+    document.getElementById('s-fin').textContent = im.finalidade || '';
+    const rows = [
+      im.tipo ? {l:'Tipo',v:im.tipo} : null,
+      im.subtipo ? {l:'Subtipo',v:im.subtipo} : null,
+      im.area ? {l:'Área',v:im.area} : null,
+      (im.cidade||im.local) ? {l:'Local',v:im.cidade||im.local} : null,
+    ].filter(Boolean);
+    document.getElementById('s-rows').innerHTML = rows.map(r=>`<div class="s-row"><span class="l">${r.l}</span><span class="v">${r.v}</span></div>`).join('');
+
+    const msg = `Olá ${cfg.nomeCorretor}! Tenho interesse no imóvel "${im.titulo}"${im.cidade?' em '+im.cidade:''}. Código #${im.id}. Pode me dar mais informações?`;
+    document.getElementById('btn-wpp-card').href = wppLink(cfg, msg);
+    document.getElementById('btn-modal-wpp').href = wppLink(cfg, msg);
+
+    // Favorito
+    const favBtn = document.getElementById('fav-btn');
+    if (DB.isFav(im.id)) { favBtn.classList.add('ativo'); favBtn.textContent = '❤️ Nos favoritos'; }
+
+    document.getElementById('cor-av').textContent = cfg.nomeCorretor[0];
+    document.getElementById('cor-nome').textContent = cfg.nomeCorretor;
+    document.getElementById('cor-creci').textContent = cfg.creci;
+  }
+
+  function toggleFav() {
+    const isNow = DB.toggleFav(im.id);
+    const btn = document.getElementById('fav-btn');
+    btn.classList.toggle('ativo', isNow);
+    btn.textContent = isNow ? '❤️ Nos favoritos' : '♡ Adicionar aos favoritos';
+    toast(isNow ? '❤️ Adicionado aos favoritos!' : 'Removido dos favoritos');
+  }
+
+  function renderMais() {
+    const mais = DB.searchImoveis({}).filter(i => i.id !== im.id && i.tipo === im.tipo).slice(0,3);
+    if (!mais.length) return;
+    document.getElementById('mais-section').style.display='block';
+    document.getElementById('mais-grid').innerHTML = mais.map(i=>cardImovel(i)).join('');
+  }
+
+  // LIGHTBOX
+  function openLb(i) {
+    lbIdx = i; document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow='hidden'; renderLb();
+  }
+  function closeLb() { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; }
+  function navLb(d) { lbIdx=(lbIdx+d+fotos.length)%fotos.length; renderLb(); }
+  function renderLb() {
+    document.getElementById('lb-img').src = fotos[lbIdx];
+    document.getElementById('lb-info').textContent = `${lbIdx+1} de ${fotos.length}`;
+    document.getElementById('lb-thumbs').innerHTML = fotos.map((f,i)=>`<img class="lb-thumb${i===lbIdx?' ativa':''}" src="${f}" onclick="lbIdx=${i};renderLb()" alt="">`).join('');
+  }
+  document.addEventListener('keydown',e=>{ if(!document.getElementById('lightbox').classList.contains('open')) return; if(e.key==='ArrowLeft')navLb(-1);if(e.key==='ArrowRight')navLb(1);if(e.key==='Escape')closeLb(); });
+
+  // MODAL
+  function openModal() { document.getElementById('modal-interesse').classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal() { document.getElementById('modal-interesse').classList.remove('open'); document.body.style.overflow=''; }
+  document.getElementById('modal-interesse').addEventListener('click', e => { if(e.target===e.currentTarget)closeModal(); });
+
+  function enviarInteresse() {
+    const nome = document.getElementById('m-nome').value.trim();
+    const tel  = document.getElementById('m-tel').value.trim();
+    if (!nome||!tel) { toast('Preencha nome e WhatsApp!','erro'); return; }
+    DB.addLead({
+      nome, tel,
+      email: document.getElementById('m-email').value.trim(),
+      msg:   document.getElementById('m-msg').value.trim(),
+      imovelId: im.id, imovelTitulo: im.titulo,
+      origem: 'Página do imóvel'
+    });
+    toast('✓ Mensagem enviada! Entrarei em contato em breve.');
+    closeModal();
+  }
+
+  // COMPARTILHAR
+  function shareWpp() { window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(im.titulo+' - '+window.location.href)}`,'_blank'); }
+  function shareFb()  { window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`,'_blank'); }
+  function copiarLink() { navigator.clipboard.writeText(window.location.href).then(()=>toast('Link copiado!')); }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sobre | Elenice Imóveis</title>
+<link rel="stylesheet" href="global.css">
+<style>
+.sobre-hero { padding:6rem 4rem 4rem; background:var(--dark2); display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; }
+.sobre-img { position:relative; height:540px; }
+.sobre-img img { width:100%;height:100%;object-fit:cover;filter:grayscale(10%); }
+.sobre-img::after { content:'';position:absolute;bottom:-1.5rem;right:-1.5rem;width:55%;height:55%;border:1px solid rgba(201,168,76,.2);z-index:-1; }
+.sobre-stats { display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem; }
+.s-stat { text-align:center;padding:1.5rem;border:1px solid rgba(255,255,255,.07);background:var(--dark3); }
+.s-stat .num { font-family:var(--serif);font-size:2.4rem;font-weight:300;color:var(--gold); }
+.s-stat .lbl { font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted); }
+.sobre-valores { padding:5rem 4rem; }
+.vals-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem; }
+.val-item { border-top:1px solid rgba(201,168,76,.25);padding-top:1.5rem; }
+.val-icon { font-size:1.8rem;margin-bottom:1rem; }
+.val-item h3 { font-family:var(--serif);font-size:1.2rem;font-weight:400;margin-bottom:.6rem; }
+.val-item p { font-size:.85rem;color:var(--muted);line-height:1.8; }
+@media(max-width:900px){.sobre-hero{grid-template-columns:1fr;padding:4rem 2rem;gap:3rem;}.sobre-img{height:320px;}.vals-grid{grid-template-columns:1fr;}.sobre-valores{padding:3rem 2rem;}}
+</style>
+</head>
+<body>
+<nav id="nav-global"></nav>
+<a id="wpp-global" class="wpp-float" href="#" target="_blank">💬</a>
+<main class="page-wrap">
+  <section class="sobre-hero">
+    <div class="sobre-img"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=700&q=75" alt="Elenice Corretora"></div>
+    <div>
+      <div class="section-eyebrow">Quem sou eu</div>
+      <h1 class="section-h2" id="sobre-h1">Uma corretora que <em>conhece cada detalhe</em></h1>
+      <p class="section-lead" id="sobre-txt1"></p>
+      <div style="margin-top:1.5rem"><p class="section-lead" id="sobre-txt2" style="margin-top:0"></p></div>
+      <div class="sobre-stats">
+        <div class="s-stat"><div class="num" id="st-anos">10+</div><div class="lbl">Anos de exp.</div></div>
+        <div class="s-stat"><div class="num" id="st-neg">150+</div><div class="lbl">Negócios</div></div>
+        <div class="s-stat"><div class="num" id="st-sat">98%</div><div class="lbl">Satisfação</div></div>
+      </div>
+      <div id="sobre-creci" style="margin-top:1.2rem;font-size:.8rem;color:var(--muted)"></div>
+      <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">
+        <a href="contato.html" class="btn-gold">Entrar em contato</a>
+        <a id="btn-wpp-s" href="#" target="_blank" class="btn-outline">💬 WhatsApp</a>
+      </div>
+    </div>
+  </section>
+  <div class="divider-gold"></div>
+  <section class="sobre-valores">
+    <div class="section-eyebrow">Meus valores</div>
+    <h2 class="section-h2">Por que me <em>escolher</em></h2>
+    <div class="vals-grid">
+      <div class="val-item"><div class="val-icon">🤝</div><h3>Transparência</h3><p>Informações claras e honestas em cada etapa do processo, sem surpresas ou letra miúda.</p></div>
+      <div class="val-item"><div class="val-icon">🎯</div><h3>Foco no cliente</h3><p>Cada cliente é único. Dedico tempo para entender suas necessidades e encontrar a melhor solução.</p></div>
+      <div class="val-item"><div class="val-icon">📋</div><h3>Segurança jurídica</h3><p>Assessoria completa na documentação para garantir que seu negócio seja 100% seguro.</p></div>
+      <div class="val-item"><div class="val-icon">⚡</div><h3>Agilidade</h3><p>Respondo rapidamente e conduzo as negociações com eficiência, respeitando seu tempo.</p></div>
+      <div class="val-item"><div class="val-icon">🏆</div><h3>Experiência</h3><p>Mais de 10 anos no mercado de SC, com profundo conhecimento da região e do mercado imobiliário.</p></div>
+      <div class="val-item"><div class="val-icon">💛</div><h3>Pós-venda</h3><p>Meu relacionamento com o cliente não termina na assinatura. Estou disponível sempre que precisar.</p></div>
+    </div>
+  </section>
+</main>
+<footer id="footer-global"></footer>
+<script src="core.js"></script>
+<script>
+  const cfg = DB.config;
+  injetarNav('sobre'); injetarFooter();
+  document.getElementById('wpp-global').href = wppLink(cfg,`Olá ${cfg.nomeCorretor}!`);
+  document.getElementById('btn-wpp-s').href = wppLink(cfg,`Olá ${cfg.nomeCorretor}! Vi seu site e gostaria de conversar.`);
+  document.getElementById('sobre-txt1').textContent = cfg.sobre;
+  document.getElementById('sobre-txt2').textContent = cfg.sobreCompleto ? cfg.sobreCompleto.split('\n\n')[1]||'' : '';
+  document.getElementById('st-anos').textContent = cfg.anos;
+  document.getElementById('st-neg').textContent = cfg.imoveis;
+  document.getElementById('st-sat').textContent = cfg.satisfacao;
+  document.getElementById('sobre-creci').textContent = cfg.creci;
+</script>
+</body>
+</html>
